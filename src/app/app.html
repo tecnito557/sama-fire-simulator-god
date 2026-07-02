@@ -1,0 +1,736 @@
+<main class="grid min-h-dvh bg-stone-950 text-stone-100 lg:grid-cols-[420px_minmax(0,1fr)]">
+
+  <!-- ── PANEL LATERAL ────────────────────────────────────────────────────── -->
+  <aside
+    class="control-panel flex max-h-dvh min-h-0 flex-col overflow-y-auto border-r border-stone-800/60"
+    aria-label="Panel de control"
+  >
+
+    <!-- Header sticky -->
+    <header class="sticky top-0 z-10 shrink-0 border-b border-stone-800/60 bg-stone-950/98 px-5 py-4 backdrop-blur">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 ring-1 ring-orange-500/25">
+            <svg class="h-5 w-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-black leading-tight tracking-tight text-stone-50">
+              Sama Fire Simulator
+            </h1>
+            <p class="text-[0.65rem] font-medium text-stone-500">Reserva Cordillera de Sama · Bolivia</p>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-1.5">
+          @if (terrainLoaded()) {
+            <span class="rounded-full bg-sky-500/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-sky-400 ring-1 ring-sky-500/20">
+              DEM activo
+            </span>
+          }
+          <span class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-emerald-400 ring-1 ring-emerald-500/20">
+            Modelo v1
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido desplazable -->
+    <div class="flex flex-1 flex-col gap-5 px-5 py-5">
+
+      <!-- Btn visualizar terreno -->
+      <button
+        class="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-700/30 bg-gradient-to-r from-sky-950/70 to-sky-900/40 py-3 text-sm font-bold text-sky-300 shadow-sm transition hover:border-sky-600/50 hover:text-sky-100"
+        type="button"
+        (click)="showVisualizaciones.set(true)"
+      >
+        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5"/>
+        </svg>
+        Visualizar terreno 2D / 3D
+      </button>
+
+      <!-- ── CONTROLES ───────────────────────────────────────────────── -->
+      <section class="space-y-3">
+        <div class="panel-label">Control de simulacion</div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            class="flex min-h-12 items-center justify-center gap-2 rounded-xl text-sm font-black shadow-sm transition"
+            [class]="isRunning()
+              ? 'bg-amber-500 text-stone-950 hover:bg-amber-400'
+              : 'bg-orange-500 text-stone-950 hover:bg-orange-400'"
+            [disabled]="!hasOrigin()"
+            [class.opacity-40]="!hasOrigin()"
+            [class.cursor-not-allowed]="!hasOrigin()"
+            type="button"
+            (click)="toggleSimulation()"
+          >
+            @if (isRunning()) {
+              <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/>
+              </svg>
+              Pausar
+            } @else {
+              <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <polygon points="5,3 19,12 5,21"/>
+              </svg>
+              Iniciar
+            }
+          </button>
+          <button
+            class="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-stone-700/70 bg-stone-800/80 text-sm font-bold text-stone-200 shadow-sm transition hover:bg-stone-700/80 disabled:cursor-not-allowed disabled:opacity-40"
+            type="button"
+            [disabled]="!hasOrigin()"
+            (click)="resetSimulation()"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+            </svg>
+            Reiniciar
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-stone-500">Velocidad de simulacion</span>
+            <span class="rounded-md bg-stone-900 px-2 py-0.5 font-black text-orange-300 ring-1 ring-white/5">
+              {{ speedLabel() }}
+            </span>
+          </div>
+          <input
+            #speedInput class="slider w-full" type="range"
+            min="120" max="900" step="30"
+            [value]="speedMs()"
+            (input)="setSpeed(speedInput.valueAsNumber)"
+          />
+          <div class="flex justify-between text-[0.6rem] text-stone-700">
+            <span>↑ Rápido</span><span>Lento ↓</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ── ESTADO ──────────────────────────────────────────────────── -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="panel-label">Estado de propagacion</div>
+          <div class="flex items-center gap-1.5">
+            <div class="h-1.5 w-1.5 rounded-full"
+              [class]="isRunning() ? 'bg-orange-400 animate-pulse' : hasOrigin() ? 'bg-amber-400' : 'bg-stone-700'">
+            </div>
+            <span class="text-xs font-semibold"
+              [class]="isRunning() ? 'text-orange-300' : 'text-stone-500'">
+              {{ statusText() }}
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="stat-card">
+            <span class="stat-label">Frente activo</span>
+            <strong class="stat-value text-orange-300">{{ activeCount() }}</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Consolidadas</span>
+            <strong class="stat-value text-stone-400">{{ burnedCount() }}</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Área aprox.</span>
+            <strong class="stat-value text-amber-200">
+              {{ estimatedArea() }}
+              <span class="text-[0.58rem] font-semibold text-stone-500"> ha</span>
+            </strong>
+          </div>
+        </div>
+
+        @if (hasOrigin()) {
+          <div class="rounded-xl bg-stone-900/70 px-3 py-2.5 ring-1 ring-white/5">
+            <div class="flex items-center gap-1.5 text-xs text-stone-500">
+              <svg class="h-3 w-3 shrink-0 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 15.761 17 13.5 17 10a7 7 0 10-14 0c0 3.5 1.698 5.761 3.354 7.385a13.322 13.322 0 002.27 1.765 11.842 11.842 0 00.044.02l.018.008.006.003zM10 11.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" clip-rule="evenodd"/>
+              </svg>
+              <span class="font-mono text-stone-300">{{ originText() }}</span>
+            </div>
+            @if (originElevText() || originTerrainText()) {
+              <div class="mt-2 flex flex-wrap gap-1.5 border-t border-stone-800 pt-2">
+                @if (originElevText()) {
+                  <span class="rounded-lg bg-sky-950/60 px-2 py-0.5 text-xs font-bold text-sky-300 ring-1 ring-sky-700/30">
+                    {{ originElevText() }}
+                  </span>
+                }
+                @if (originTerrainText()) {
+                  <span class="rounded-lg bg-stone-800/80 px-2 py-0.5 text-xs text-stone-400 ring-1 ring-white/5">
+                    ↗ {{ originTerrainText() }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ── SALIDA DEL MODELO ───────────────────────────────────────── -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="panel-label">Salida del modelo</div>
+          <span class="rounded-full bg-stone-900 px-2.5 py-0.5 text-[0.65rem] font-black text-sky-400 ring-1 ring-white/5">
+            H/R {{ spreadRatio() }}×
+          </span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="metric-row">
+            <span class="metric-label">Cabeza</span>
+            <div class="metric-track">
+              <div class="h-full rounded-full bg-orange-500 transition-all duration-500"
+                [style.width.%]="(modelMetrics().headRateMeters / 620) * 100">
+              </div>
+            </div>
+            <span class="metric-val text-orange-300">{{ modelMetrics().headRateMeters.toFixed(0) }} m</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Flanco</span>
+            <div class="metric-track">
+              <div class="h-full rounded-full bg-amber-400 transition-all duration-500"
+                [style.width.%]="(modelMetrics().flankRateMeters / 620) * 100">
+              </div>
+            </div>
+            <span class="metric-val text-amber-300">{{ modelMetrics().flankRateMeters.toFixed(0) }} m</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Retaguardia</span>
+            <div class="metric-track">
+              <div class="h-full rounded-full bg-stone-500 transition-all duration-500"
+                [style.width.%]="(modelMetrics().backingRateMeters / 620) * 100">
+              </div>
+            </div>
+            <span class="metric-val text-stone-400">{{ modelMetrics().backingRateMeters.toFixed(0) }} m</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">P(ignicion)</span>
+            <div class="metric-track">
+              <div class="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                [style.width.%]="modelMetrics().ignitionProbabilityPercent">
+              </div>
+            </div>
+            <span class="metric-val text-emerald-300">{{ modelMetrics().ignitionProbabilityPercent.toFixed(0) }}%</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ── VARIABLES CLIMATICAS ───────────────────────────────────── -->
+      <section class="space-y-3">
+        <div class="panel-label">Variables climaticas</div>
+
+        @for (control of parameterControls; track control.key) {
+          <div class="rounded-xl border p-3.5 transition-colors" [class]="climateCardClass(control.key)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" [class]="climateIconClass(control.key)">
+                  @if (control.key === 'temperatureCelsius') {
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V3.75M15 9V3.75M9 20.25a3 3 0 006 0v-5a3 3 0 10-6 0v5z"/>
+                    </svg>
+                  } @else if (control.key === 'windSpeedKmh') {
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 01-1.161.886l-.143.048a1.107 1.107 0 00-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 01-1.652.928l-.679-.906a1.125 1.125 0 00-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 00-8.862 12.872M12.75 3.031a9 9 0 016.69 14.036m0 0l-.177-.529A2.249 2.249 0 0017.128 15H16.5l-.324-.324a1.453 1.453 0 00-2.328.377l-.036.073a1.586 1.586 0 01-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643"/>
+                    </svg>
+                  } @else if (control.key === 'windDirectionDeg') {
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0-15l-3.75 3.75M12 4.5l3.75 3.75"/>
+                    </svg>
+                  } @else {
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
+                    </svg>
+                  }
+                </div>
+                <span class="text-sm font-bold text-stone-100">{{ control.label }}</span>
+              </div>
+              <strong class="shrink-0 rounded-lg px-2.5 py-1 text-sm font-black" [class]="climateValueClass(control.key)">
+                {{ formatParameterValue(control.key) }} {{ control.unit }}
+              </strong>
+            </div>
+            @if (control.key === 'windDirectionDeg') {
+              <!-- ── Brújula interactiva ──────────────────────────────── -->
+              <div class="mt-3 flex flex-col items-center gap-2">
+                <svg
+                  class="w-48 cursor-crosshair touch-none select-none"
+                  viewBox="0 0 200 200"
+                  (pointerdown)="compassDown($event)"
+                  (pointermove)="compassMove($event)"
+                  (pointerup)="compassUp()"
+                  (pointercancel)="compassUp()"
+                  aria-label="Brujula de direccion del viento"
+                >
+                  <!-- Anillo exterior -->
+                  <circle cx="100" cy="100" r="93"
+                    fill="#06060f"
+                    stroke="rgba(99,102,241,0.3)"
+                    stroke-width="1.5"/>
+
+                  <!-- Marcas de la brújula -->
+                  @for (t of compassTicks; track t.x1) {
+                    <line
+                      [attr.x1]="t.x1" [attr.y1]="t.y1"
+                      [attr.x2]="t.x2" [attr.y2]="t.y2"
+                      [attr.stroke]="t.isMajor ? 'rgba(129,140,248,0.9)'
+                                   : t.isMedium ? 'rgba(129,140,248,0.45)'
+                                   : 'rgba(129,140,248,0.18)'"
+                      [attr.stroke-width]="t.isMajor ? 2 : 1"
+                      stroke-linecap="round"
+                    />
+                  }
+
+                  <!-- Rumbos cardinales -->
+                  <text x="100" y="14" text-anchor="middle"
+                    font-size="11" font-weight="900" fill="#818cf8"
+                    letter-spacing="0">N</text>
+                  <text x="186" y="105" text-anchor="middle"
+                    font-size="9" font-weight="700" fill="rgba(129,140,248,0.55)">E</text>
+                  <text x="100" y="194" text-anchor="middle"
+                    font-size="9" font-weight="700" fill="rgba(129,140,248,0.55)">S</text>
+                  <text x="14" y="105" text-anchor="middle"
+                    font-size="9" font-weight="700" fill="rgba(129,140,248,0.55)">O</text>
+
+                  <!-- Rumbos intercardinales -->
+                  <text x="153" y="51" text-anchor="middle"
+                    font-size="7" fill="rgba(129,140,248,0.3)">NE</text>
+                  <text x="153" y="155" text-anchor="middle"
+                    font-size="7" fill="rgba(129,140,248,0.3)">SE</text>
+                  <text x="47" y="155" text-anchor="middle"
+                    font-size="7" fill="rgba(129,140,248,0.3)">SO</text>
+                  <text x="47" y="51" text-anchor="middle"
+                    font-size="7" fill="rgba(129,140,248,0.3)">NO</text>
+
+                  <!-- Círculo interior del dial -->
+                  <circle cx="100" cy="100" r="58"
+                    fill="rgba(99,102,241,0.04)"
+                    stroke="rgba(99,102,241,0.12)"
+                    stroke-width="0.75"/>
+
+                  <!-- Punto activo sobre el anillo -->
+                  <circle
+                    [attr.cx]="windDot().cx"
+                    [attr.cy]="windDot().cy"
+                    r="4.5"
+                    fill="#818cf8"
+                    opacity="0.9"
+                  />
+                  <circle
+                    [attr.cx]="windDot().cx"
+                    [attr.cy]="windDot().cy"
+                    r="8"
+                    fill="rgba(129,140,248,0.15)"
+                  />
+
+                  <!-- Aguja (rota con la dirección del viento) -->
+                  <g [attr.transform]="'rotate(' + parameterValue('windDirectionDeg') + ',100,100)'">
+                    <!-- Cola -->
+                    <path d="M 97.5 138 L 100 118 L 102.5 138 Z"
+                      fill="rgba(99,102,241,0.2)"
+                      stroke="rgba(99,102,241,0.3)"
+                      stroke-width="0.5"/>
+                    <!-- Eje -->
+                    <line x1="100" y1="118" x2="100" y2="52"
+                      stroke="rgba(129,140,248,0.55)"
+                      stroke-width="1.5"
+                      stroke-linecap="round"/>
+                    <!-- Punta principal (diamante) -->
+                    <path d="M 100 36 L 108 56 L 100 50 L 92 56 Z"
+                      fill="#818cf8"
+                      stroke="rgba(165,180,252,0.4)"
+                      stroke-width="0.5"/>
+                    <!-- Brillo en la punta -->
+                    <ellipse cx="100" cy="40" rx="3" ry="2"
+                      fill="white" opacity="0.35"/>
+                  </g>
+
+                  <!-- Pivote central -->
+                  <circle cx="100" cy="100" r="7"
+                    fill="#06060f"
+                    stroke="rgba(99,102,241,0.5)"
+                    stroke-width="1.5"/>
+                  <circle cx="100" cy="100" r="3" fill="#818cf8"/>
+
+                  <!-- Valor y rumbo en el centro del dial -->
+                  <text x="100" y="104" text-anchor="middle"
+                    font-size="13" font-weight="900" fill="rgba(129,140,248,0.8)"
+                    font-family="monospace">
+                    {{ parameterValue('windDirectionDeg') }}°
+                  </text>
+                  <text x="100" y="117" text-anchor="middle"
+                    font-size="8" font-weight="700" fill="rgba(129,140,248,0.45)"
+                    letter-spacing="1">
+                    {{ windDirLabel() }}
+                  </text>
+                </svg>
+              </div>
+            } @else {
+              <label class="mt-3 block">
+                <input
+                  #parameterInput class="slider w-full" type="range"
+                  [min]="control.min" [max]="control.max" [step]="control.step"
+                  [value]="parameterValue(control.key)"
+                  (input)="setModelParameter(control.key, parameterInput.valueAsNumber)"
+                />
+              </label>
+            }
+            <p class="mt-1.5 text-[0.65rem] leading-relaxed text-stone-600">{{ control.description }}</p>
+          </div>
+        }
+
+        <!-- Derivadas del clima -->
+        <div class="rounded-xl border border-stone-800/60 bg-stone-900/40 p-3">
+          <p class="mb-2.5 text-[0.6rem] font-black uppercase tracking-widest text-stone-600">
+            Parámetros derivados del clima
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="derived-chip">Ign {{ derivedParams().ignitionPotential.toFixed(1) }}/10</span>
+            <span class="derived-chip">Prop {{ derivedParams().baseSpreadMeters }} m</span>
+            <span class="derived-chip">Comb {{ derivedParams().fuelLoad.toFixed(1) }}/10</span>
+            <span class="derived-chip">Spot {{ derivedParams().spottingChancePercent.toFixed(1) }}%</span>
+            <span class="derived-chip">Var {{ derivedParams().variabilityPercent }}%</span>
+          </div>
+        </div>
+
+        <!-- Regla 30-30-30 -->
+        <div
+          class="overflow-hidden rounded-xl border transition-all duration-500"
+          [class]="rule303030().all
+            ? 'border-red-500/50 bg-red-950/25 shadow-lg shadow-red-950/40'
+            : 'border-stone-800/60 bg-stone-900/40'"
+        >
+          <div class="flex items-center justify-between px-3.5 py-3">
+            <div class="flex items-center gap-2">
+              <svg class="h-4 w-4 shrink-0"
+                [class]="rule303030().all ? 'text-red-400' : 'text-stone-600'"
+                fill="currentColor" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd"/>
+              </svg>
+              <span class="text-xs font-black uppercase tracking-wider"
+                [class]="rule303030().all ? 'text-red-400' : 'text-stone-500'">
+                Regla 30-30-30
+              </span>
+            </div>
+            @if (rule303030().all) {
+              <span class="animate-pulse rounded-full bg-red-500 px-2.5 py-0.5 text-[0.65rem] font-black text-white">
+                ⚠ PELIGRO EXTREMO
+              </span>
+            } @else {
+              <span class="text-[0.65rem] font-bold text-stone-600">
+                {{ (rule303030().temp ? 1 : 0) + (rule303030().hum ? 1 : 0) + (rule303030().wind ? 1 : 0) }}/3
+              </span>
+            }
+          </div>
+          <div class="grid grid-cols-3 gap-px bg-stone-800/40">
+            <div class="flex flex-col items-center gap-1 px-2 py-2.5 text-[0.68rem]"
+              [class]="rule303030().temp ? 'bg-red-950/70 text-red-300' : 'bg-stone-950/60 text-stone-600'">
+              <span class="font-black">T ≥ 30°C</span>
+              <span class="font-mono">{{ parameterValue('temperatureCelsius') }}°C</span>
+              <span class="text-sm font-black leading-none">{{ rule303030().temp ? '✓' : '–' }}</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 px-2 py-2.5 text-[0.68rem]"
+              [class]="rule303030().hum ? 'bg-red-950/70 text-red-300' : 'bg-stone-950/60 text-stone-600'">
+              <span class="font-black">HR ≤ 30%</span>
+              <span class="font-mono">{{ parameterValue('humidityPercent') }}%</span>
+              <span class="text-sm font-black leading-none">{{ rule303030().hum ? '✓' : '–' }}</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 px-2 py-2.5 text-[0.68rem]"
+              [class]="rule303030().wind ? 'bg-red-950/70 text-red-300' : 'bg-stone-950/60 text-stone-600'">
+              <span class="font-black">V ≥ 30</span>
+              <span class="font-mono">{{ parameterValue('windSpeedKmh') }}</span>
+              <span class="text-sm font-black leading-none">{{ rule303030().wind ? '✓' : '–' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Pendiente del terreno (DEM) ──────────────────────────── -->
+        @if (terrainLoaded()) {
+          <div class="overflow-hidden rounded-xl border border-orange-400/20 bg-stone-900/50">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b border-stone-800/60 px-3.5 py-2.5">
+              <div class="flex items-center gap-2">
+                <svg class="h-3.5 w-3.5 text-orange-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+                </svg>
+                <span class="text-[0.6rem] font-black uppercase tracking-widest text-orange-500">
+                  Pendiente · Terreno DEM
+                </span>
+              </div>
+              @if (originSlope() !== null) {
+                <span class="rounded-lg bg-orange-500/10 px-2.5 py-0.5 text-xs font-black text-orange-300 ring-1 ring-orange-400/20">
+                  {{ originSlope()!.toFixed(1) }}%
+                </span>
+              } @else {
+                <span class="text-[0.62rem] text-stone-600">sin foco</span>
+              }
+            </div>
+
+            @if (originSlope() !== null) {
+              <!-- Vista de sección transversal + mini-compass de aspecto -->
+              <div class="grid grid-cols-[1fr_96px] items-center gap-2 p-3">
+
+                <!-- Sección transversal del terreno -->
+                <svg viewBox="0 0 210 100" class="w-full" aria-label="Seccion transversal de la pendiente">
+                  <defs>
+                    <linearGradient id="terrainFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="rgba(154,52,18,0.55)"/>
+                      <stop offset="100%" stop-color="rgba(120,53,15,0.85)"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Relleno del terreno -->
+                  <polygon
+                    [attr.points]="slopeVisual().polyPts"
+                    fill="url(#terrainFill)"/>
+
+                  <!-- Superficie del terreno (slope) -->
+                  <line
+                    [attr.x1]="slopeVisual().sx" [attr.y1]="slopeVisual().gy"
+                    [attr.x2]="slopeVisual().x2" [attr.y2]="slopeVisual().y2"
+                    stroke="#fb923c" stroke-width="2.5" stroke-linecap="round"/>
+
+                  <!-- Referencia horizontal (línea de nivel) -->
+                  <line
+                    [attr.x1]="slopeVisual().sx" [attr.y1]="slopeVisual().gy"
+                    [attr.x2]="slopeVisual().x2" [attr.y2]="slopeVisual().gy"
+                    stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="3,4"/>
+
+                  <!-- Desnivel vertical -->
+                  <line
+                    [attr.x1]="slopeVisual().x2" [attr.y1]="slopeVisual().y2"
+                    [attr.x2]="slopeVisual().x2" [attr.y2]="slopeVisual().gy"
+                    stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="2,3"/>
+
+                  <!-- Arco del ángulo -->
+                  <path
+                    [attr.d]="slopeVisual().arcPath"
+                    fill="none" stroke="rgba(251,146,60,0.5)" stroke-width="1.5"/>
+
+                  <!-- Etiqueta del ángulo -->
+                  <text
+                    [attr.x]="slopeVisual().sx + 36" [attr.y]="slopeVisual().gy - 6"
+                    font-size="8" fill="rgba(251,146,60,0.65)" text-anchor="middle">
+                    {{ slopeVisual().angDeg }}°
+                  </text>
+
+                  <!-- Porcentaje de pendiente (valor prominente) -->
+                  <text x="150" y="52"
+                    text-anchor="middle" font-size="28" font-weight="900"
+                    fill="rgba(251,146,60,0.88)">
+                    {{ slopeVisual().grade.toFixed(0) }}
+                  </text>
+                  <text x="172" y="45"
+                    font-size="11" font-weight="700" fill="rgba(251,146,60,0.55)">%</text>
+
+                  <!-- Etiquetas de acotación -->
+                  <text [attr.x]="slopeVisual().sx - 4" [attr.y]="slopeVisual().gy + 9"
+                    font-size="7" fill="rgba(255,255,255,0.2)" text-anchor="middle">0</text>
+                  <text [attr.x]="slopeVisual().x2 + 6" [attr.y]="slopeVisual().gy + 9"
+                    font-size="7" fill="rgba(255,255,255,0.2)" text-anchor="middle">↔</text>
+                </svg>
+
+                <!-- Mini-compass de aspecto (dirección cuesta arriba) -->
+                <div class="flex flex-col items-center gap-1">
+                  <p class="text-[0.58rem] font-bold uppercase tracking-wider text-stone-600">Ascenso</p>
+                  <svg viewBox="0 0 100 100" class="w-20" aria-label="Direccion cuesta arriba">
+                    <!-- Anillo -->
+                    <circle cx="50" cy="50" r="42"
+                      fill="#06060f" stroke="rgba(251,146,60,0.2)" stroke-width="1.5"/>
+                    <!-- Punto activo -->
+                    <circle [attr.cx]="slopeAspectDot().cx" [attr.cy]="slopeAspectDot().cy"
+                      r="5" fill="#fb923c" opacity="0.9"/>
+                    <circle [attr.cx]="slopeAspectDot().cx" [attr.cy]="slopeAspectDot().cy"
+                      r="9" fill="rgba(251,146,60,0.15)"/>
+                    <!-- Aguja de aspecto -->
+                    <g [attr.transform]="'rotate(' + (originAspect() ?? 0) + ',50,50)'">
+                      <line x1="50" y1="58" x2="50" y2="20"
+                        stroke="rgba(251,146,60,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+                      <path d="M 50 14 L 56 26 L 50 22 L 44 26 Z" fill="#fb923c"/>
+                    </g>
+                    <!-- Cardinal mínimos -->
+                    <text x="50" y="10" text-anchor="middle" font-size="9" font-weight="700" fill="rgba(251,146,60,0.7)">N</text>
+                    <text x="90" y="54" text-anchor="middle" font-size="8" fill="rgba(251,146,60,0.3)">E</text>
+                    <text x="50" y="96" text-anchor="middle" font-size="8" fill="rgba(251,146,60,0.3)">S</text>
+                    <text x="10" y="54" text-anchor="middle" font-size="8" fill="rgba(251,146,60,0.3)">O</text>
+                    <!-- Pivote -->
+                    <circle cx="50" cy="50" r="5" fill="#06060f" stroke="rgba(251,146,60,0.4)" stroke-width="1.5"/>
+                    <circle cx="50" cy="50" r="2.5" fill="#fb923c"/>
+                  </svg>
+                  <p class="text-[0.7rem] font-black text-orange-400">{{ slopeAspectLabel() }}</p>
+                </div>
+              </div>
+
+              <!-- Elevación -->
+              @if (originElevText()) {
+                <div class="border-t border-stone-800/60 px-3.5 py-2 text-xs text-stone-500">
+                  Elevacion foco:
+                  <strong class="ml-1 text-sky-300">{{ originElevText() }}</strong>
+                </div>
+              }
+            } @else {
+              <p class="px-3.5 py-3 text-xs text-stone-600">
+                Haz clic en el mapa para leer la pendiente del DEM.
+              </p>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ── MODELO MATEMÁTICO ───────────────────────────────────────── -->
+      <section class="rounded-xl border border-sky-900/30 bg-sky-950/15 p-4 text-xs">
+        <h2 class="mb-3 text-[0.6rem] font-black uppercase tracking-widest text-sky-600">
+          Modelo matemático
+        </h2>
+        <div class="space-y-1.5 font-mono text-[0.72rem]">
+          <div class="rounded-lg bg-stone-950/50 px-3 py-2 text-sky-300/90">
+            P = I × Fc × H × W(θ) × S(θ) × C
+          </div>
+          <div class="rounded-lg bg-stone-950/50 px-3 py-2 text-sky-300/90">
+            D = R₀ × Fc × H × W(θ) × S(θ) × C × V
+          </div>
+        </div>
+        <p class="mt-2.5 leading-5 text-sky-900/80">
+          I ignicion · Fc combustible · H humedad · W viento · S pendiente DEM · C contencion · V variabilidad
+        </p>
+      </section>
+
+      <p class="pb-2 text-center text-[0.58rem] leading-5 text-stone-700">
+        Prototipo de análisis. Requiere calibración local antes de uso operacional.
+      </p>
+    </div>
+  </aside>
+
+  <!-- ── MAPA ─────────────────────────────────────────────────────────────── -->
+  <section class="relative min-h-140 overflow-hidden lg:h-dvh" aria-label="Mapa Sama">
+    <div #map class="map-canvas h-full min-h-140 w-full lg:min-h-full"></div>
+
+    <!-- HUD superior izquierdo -->
+    <div class="pointer-events-none absolute left-4 top-4 z-500 space-y-2">
+
+      <!-- Status card -->
+      <div class="flex items-center gap-2.5 rounded-xl border border-white/10 bg-stone-950/85 px-3.5 py-2.5 shadow-xl backdrop-blur-sm">
+        <div class="h-2 w-2 shrink-0 rounded-full"
+          [class]="isRunning() ? 'bg-orange-400 animate-pulse' : hasOrigin() ? 'bg-amber-400' : 'bg-stone-600'">
+        </div>
+        <div>
+          <p class="text-[0.6rem] font-bold uppercase tracking-wider text-emerald-400">Reserva de Sama</p>
+          <p class="text-sm font-bold text-stone-100">{{ statusText() }}</p>
+        </div>
+      </div>
+
+      <!-- Stats mini (solo si hay simulación activa) -->
+      @if (hasOrigin()) {
+        <div class="flex gap-1.5">
+          <div class="rounded-lg border border-white/10 bg-stone-950/80 px-2.5 py-1.5 text-center backdrop-blur-sm">
+            <div class="text-[0.58rem] font-bold uppercase text-stone-500">Frente</div>
+            <div class="text-sm font-black text-orange-300">{{ activeCount() }}</div>
+          </div>
+          <div class="rounded-lg border border-white/10 bg-stone-950/80 px-2.5 py-1.5 text-center backdrop-blur-sm">
+            <div class="text-[0.58rem] font-bold uppercase text-stone-500">Área</div>
+            <div class="text-sm font-black text-amber-200">{{ estimatedArea() }} ha</div>
+          </div>
+          @if (rule303030().all) {
+            <div class="rounded-lg border border-red-500/50 bg-red-950/80 px-2.5 py-1.5 backdrop-blur-sm">
+              <div class="animate-pulse text-[0.65rem] font-black text-red-300">⚠ 30-30-30</div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ── MODAL VISUALIZACIONES ────────────────────────────────────────────── -->
+  @if (showVisualizaciones()) {
+    <div
+      class="fixed inset-0 z-2000 bg-stone-950/90 backdrop-blur-sm"
+      (click)="showVisualizaciones.set(false)"
+      aria-hidden="true"
+    ></div>
+
+    <div
+      class="fixed inset-4 z-2001 flex flex-col overflow-hidden rounded-2xl border border-stone-700/50 bg-stone-900 shadow-2xl lg:inset-8"
+      role="dialog"
+      aria-label="Visualizaciones del terreno"
+    >
+      <div class="flex shrink-0 items-center justify-between border-b border-stone-800 px-6 py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/10 text-sky-400 ring-1 ring-sky-500/20">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3 21h18M6.75 10.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-black text-stone-50">Visualizaciones del terreno</h2>
+            <p class="text-xs text-stone-500">
+              DEM SRTM 1" · OpenTopography ·
+              <code class="text-sky-500">reserva_sama_relieve.tif</code>
+            </p>
+          </div>
+        </div>
+        <button
+          class="rounded-xl border border-stone-700 bg-stone-800 p-2 text-stone-400 transition hover:bg-stone-700 hover:text-stone-100"
+          type="button"
+          (click)="showVisualizaciones.set(false)"
+          aria-label="Cerrar"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6">
+        <div class="grid gap-5 lg:grid-cols-2">
+          <figure class="flex flex-col gap-2">
+            <figcaption class="text-[0.65rem] font-bold uppercase tracking-widest text-stone-500">
+              Vista 2D · Mapa de elevación con colormap terrain
+            </figcaption>
+            <img
+              src="vista_2d.png"
+              alt="Mapa 2D de elevacion"
+              class="w-full rounded-xl border border-stone-800 object-contain shadow-lg"
+              (error)="$any($event.target).style.display='none'"
+            />
+          </figure>
+          <figure class="flex flex-col gap-2">
+            <figcaption class="text-[0.65rem] font-bold uppercase tracking-widest text-stone-500">
+              Vista 3D · Perspectiva SO → NE · Hillshade
+            </figcaption>
+            <img
+              src="vista_3d.png"
+              alt="Vista 3D del relieve"
+              class="w-full rounded-xl border border-stone-800 object-contain shadow-lg"
+              (error)="$any($event.target).style.display='none'"
+            />
+          </figure>
+        </div>
+        <figure class="flex flex-col gap-2">
+          <figcaption class="text-[0.65rem] font-bold uppercase tracking-widest text-stone-500">
+            Vista 3D extra · 4 ángulos con exageración vertical ×2.5
+          </figcaption>
+          <img
+            src="vista_3d_extra.png"
+            alt="Vista 3D en 4 angulos"
+            class="w-full rounded-xl border border-stone-800 object-contain shadow-lg"
+            (error)="$any($event.target).style.display='none'"
+          />
+        </figure>
+      </div>
+    </div>
+  }
+</main>
